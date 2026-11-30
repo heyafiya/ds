@@ -1,0 +1,196 @@
+#include <stdio.h>  // Standard input/output functions
+#define MAX 100    // Maximum size of sparse matrix array
+
+// Structure to represent one sparse matrix element
+struct Sparse
+{
+    int row;  // Stores row number
+    int col;  // Stores column number
+    int val;  // Stores value at that position
+};
+
+// Function to read sparse matrix
+void readSparse(struct Sparse a[], int r, int c, int t)
+{
+    a[0].row = r;  // Store total rows
+    a[0].col = c;  // Store total columns
+    a[0].val = t;  // Store number of non-zero elements
+
+    printf("Enter row col value for %d elements:\n", t);
+
+    // Read each non-zero element
+    for (int i = 1; i <= t; i++)
+    {
+        scanf("%d %d %d",
+              &a[i].row,  // Row position
+              &a[i].col,  // Column position
+              &a[i].val); // Value
+    }
+}
+
+// Function to display sparse matrix
+void displaySparse(struct Sparse a[])
+{
+    printf("\nRow\tCol\tVal\n");
+
+    // Print header and all non-zero elements
+    for (int i = 0; i <= a[0].val; i++)
+    {
+        printf("%d\t%d\t%d\n",
+               a[i].row,
+               a[i].col,
+               a[i].val);
+    }
+}
+
+// Function to add two sparse matrices
+void addSparse(struct Sparse a[], struct Sparse b[], struct Sparse c[])
+{
+    // Check whether dimensions are same
+    if (a[0].row != b[0].row || a[0].col != b[0].col)
+    {
+        printf("Addition not possible! Dimensions differ.\n");
+
+        c[0].val = 0;  // Result is invalid
+        return;         // Exit function
+    }
+
+    // Store result matrix dimensions
+    c[0].row = a[0].row;
+    c[0].col = a[0].col;
+
+    // i -> Matrix A
+    // j -> Matrix B
+    // k -> Result Matrix
+    int i = 1, j = 1, k = 1;
+
+    // Compare elements of both matrices
+    while (i <= a[0].val && j <= b[0].val)
+    {
+        // If both elements are at same position
+        if (a[i].row == b[j].row &&
+            a[i].col == b[j].col)
+        {
+            c[k].row = a[i].row;
+            c[k].col = a[i].col;
+            c[k].val = a[i].val + b[j].val;  // Add values
+
+            i++;
+            j++;
+            k++;
+        }
+
+        // If A's element comes first
+        else if (a[i].row < b[j].row ||
+                 (a[i].row == b[j].row &&
+                  a[i].col < b[j].col))
+        {
+            c[k++] = a[i++];  // Copy A's element
+        }
+
+        // Otherwise copy B's element
+        else
+        {
+            c[k++] = b[j++];
+        }
+    }
+
+    // Copy remaining elements of A
+    while (i <= a[0].val)
+        c[k++] = a[i++];
+
+    // Copy remaining elements of B
+    while (j <= b[0].val)
+        c[k++] = b[j++];
+
+    // Store total non-zero elements in result
+    c[0].val = k - 1;
+}
+
+// Function to find transpose
+void transposeSparse(struct Sparse a[], struct Sparse b[])
+{
+    // Interchange rows and columns
+    b[0].row = a[0].col;
+    b[0].col = a[0].row;
+    b[0].val = a[0].val;
+
+    // If matrix has non-zero elements
+    if (a[0].val > 0)
+    {
+        int k = 1;
+
+        // Visit each column of original matrix
+        for (int col = 0; col < a[0].col; col++)
+        {
+            // Check every non-zero element
+            for (int i = 1; i <= a[0].val; i++)
+            {
+                // If current element belongs to this column
+                if (a[i].col == col)
+                {
+                    // Swap row and column
+                    b[k].row = a[i].col;
+                    b[k].col = a[i].row;
+                    b[k].val = a[i].val;
+
+                    k++;
+                }
+            }
+        }
+    }
+}
+
+int main()
+{
+    // Arrays to store matrices
+    struct Sparse a[MAX], b[MAX], c[MAX], trans[MAX];
+
+    // Variables for matrix details
+    int r1, c1, t1;
+    int r2, c2, t2;
+
+    // Read Matrix A information
+    printf("Enter rows, cols, non-zero terms for Matrix A: ");
+    scanf("%d %d %d", &r1, &c1, &t1);
+
+    readSparse(a, r1, c1, t1);
+
+    // Read Matrix B information
+    printf("\nEnter rows, cols, non-zero terms for Matrix B: ");
+    scanf("%d %d %d", &r2, &c2, &t2);
+
+    readSparse(b, r2, c2, t2);
+
+    // Display Matrix A
+    printf("\n--- Matrix A ---");
+    displaySparse(a);
+
+    // Display Matrix B
+    printf("\n--- Matrix B ---");
+    displaySparse(b);
+
+    // Add matrices
+    addSparse(a, b, c);
+
+    // Display addition if possible
+    if (c[0].val != 0 || (a[0].row == b[0].row))
+    {
+        printf("\n--- Addition (A + B) ---");
+        displaySparse(c);
+    }
+
+    // Find transpose of Matrix A
+    transposeSparse(a, trans);
+
+    printf("\n--- Transpose of Matrix A ---");
+    displaySparse(trans);
+
+    // Find transpose of Matrix B
+    transposeSparse(b, trans);
+
+    printf("\n--- Transpose of Matrix B ---");
+    displaySparse(trans);
+
+    return 0;  // End of program
+}
